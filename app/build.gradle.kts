@@ -12,8 +12,8 @@ android {
         applicationId   = "de.lobianco.saftssh.mosh"
         minSdk          = 26
         targetSdk       = 36
-        versionCode     = 13
-        versionName     = "1.0.13"
+        versionCode     = 14
+        versionName     = "1.0.14"
 
         // Only arm64 atm
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -22,6 +22,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 

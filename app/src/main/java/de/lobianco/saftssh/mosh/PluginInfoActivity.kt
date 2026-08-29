@@ -13,6 +13,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 import androidx.browser.customtabs.CustomTabsIntent
+import java.io.File
 
 class PluginInfoActivity : Activity() {
 
@@ -156,8 +157,61 @@ class PluginInfoActivity : Activity() {
         }
         content.addView(licenseLink)
 
+        content.addView(space(20))
+
+        // Submit Logs Section
+        content.addView(TextView(this).apply {
+            text = "Support"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+
+        content.addView(space(10))
+
+        val submitLogsLink = TextView(this).apply {
+            text = "Submit Logs"
+            textSize = 12f
+            setTextColor(Color.parseColor("#6CB6FF"))
+            setOnClickListener { submitLogs() }
+            isClickable = true
+            isFocusable = true
+        }
+        content.addView(submitLogsLink)
+
         scroll.addView(content)
         return scroll
+    }
+
+    private fun submitLogs() {
+        runCatching {
+            val anonymized = de.lobianco.saftssh.mosh.data.logging.LogAnonymizer.sanitize(
+                de.lobianco.saftssh.mosh.data.logging.LogFileManager.logFile
+                    .takeIf { it.exists() }?.readText(Charsets.UTF_8)
+                    ?: "(no debug log found)"
+            )
+            // Subdirectory, not the cache root — file_paths.xml scopes the provider to it.
+            val shareDir = File(cacheDir, "shared_logs").apply { mkdirs() }
+            val cacheFile = File(shareDir, "mosh_plugin_debug.log").apply {
+                writeText(anonymized, Charsets.UTF_8)
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                this, "$packageName.fileprovider", cacheFile
+            )
+            startActivity(
+                android.content.Intent.createChooser(
+                    android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("feedback@lobishell.lobianco.de"))
+                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    },
+                    "Submit Logs"
+                )
+            )
+        }.onFailure {
+            Toast.makeText(this, "No log available to share", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private val timerRunnable = object : Runnable {

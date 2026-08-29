@@ -17,7 +17,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
-import android.util.Log
+import de.lobianco.saftssh.mosh.data.logging.AppLog
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -55,7 +55,7 @@ class MoshBinaryProvider : ContentProvider() {
         val nativeDir = ctx.applicationInfo.nativeLibraryDir
         val binary = File(nativeDir, "libmosh-client.so")
 
-        Log.i(TAG, "openFile: ${binary.absolutePath} exists=${binary.exists()}")
+        AppLog.i(TAG, "openFile: ${binary.absolutePath} exists=${binary.exists()}")
 
         if (!binary.exists()) {
             throw FileNotFoundException(

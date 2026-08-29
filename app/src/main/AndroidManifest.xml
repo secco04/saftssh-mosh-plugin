@@ -6,6 +6,7 @@
         android:protectionLevel="normal" />
 
     <application
+        android:name=".MoshPluginApplication"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -28,6 +29,19 @@
             android:authorities="de.lobianco.saftssh.mosh.provider"
             android:exported="true"
             android:readPermission="de.lobianco.saftssh.mosh.READ_BINARY" />
+
+        <!-- Exposes filesDir/logs/*.log to the share sheet for "Submit Logs" (PluginInfoActivity).
+             Distinct authority from MoshBinaryProvider above — both are android.content.ContentProvider
+             but serve different purposes and must not collide. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="de.lobianco.saftssh.mosh.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 
