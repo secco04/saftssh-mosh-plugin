@@ -16,3 +16,6 @@ captures/
 # System-Dateien
 .DS_Store
 Thumbs.db
+
+# Claude Code's per-user permission rules can hold approved commands verbatim
+.claude/settings.local.json
