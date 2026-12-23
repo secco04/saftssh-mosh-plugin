@@ -1,8 +1,24 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+    id("com.github.triplet.play")
     // Note: org.jetbrains.kotlin.android is NOT applied here — AGP 9.0+ has built-in
     // Kotlin support and throws an error if the standalone Kotlin plugin is also present.
 }
+
+// Signing key and Play access are the main app's: read from its gitignored keystore.properties in
+// the sibling checkout, so no secret is copied into this repo. Without that file the release build
+// just comes out unsigned.
+val mainApp = rootProject.file("../saftssh")
+val keystoreProps = Properties().apply {
+    val f = File(mainApp, "keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun keystoreProp(key: String): String? =
+    keystoreProps.getProperty(key)?.takeIf { it.isNotBlank() && !it.startsWith("CHANGE_ME") }
+// Relative paths in that file are relative to the main app's module.
+fun mainAppFile(path: String): File = File(path).let { if (it.isAbsolute) it else File(mainApp, "app/$path") }
 
 android {
     namespace  = "de.lobianco.saftssh.mosh"
@@ -19,8 +35,20 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
+    signingConfigs {
+        if (keystoreProp("storeFile") != null) {
+            create("release") {
+                storeFile = mainAppFile(keystoreProp("storeFile")!!)
+                storePassword = keystoreProp("storePassword")
+                keyAlias = keystoreProp("keyAlias")
+                keyPassword = keystoreProp("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
         }
@@ -36,6 +64,14 @@ android {
             useLegacyPackaging = true
         }
     }
+}
+
+// ./gradlew publishReleaseBundle --track internal, then
+// ./gradlew promoteReleaseArtifact --from-track internal --promote-track production
+play {
+    keystoreProp("playServiceAccountJson")?.let { serviceAccountCredentials.set(mainAppFile(it)) }
+    track.set("internal")
+    defaultToAppBundles.set(true)
 }
 
 dependencies {

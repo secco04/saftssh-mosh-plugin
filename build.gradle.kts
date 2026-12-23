@@ -3,4 +3,5 @@
 // built-in Kotlin support and conflicts with the standalone kotlin.android plugin.
 plugins {
     id("com.android.application") version "9.2.1" apply false
+    id("com.github.triplet.play") version "4.1.2" apply false
 }
