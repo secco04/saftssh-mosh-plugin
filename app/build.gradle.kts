@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace  = "de.lobianco.saftssh.mosh"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId   = "de.lobianco.saftssh.mosh"
         minSdk          = 26
-        targetSdk       = 36
-        versionCode     = 14
-        versionName     = "1.0.14"
+        targetSdk       = 37
+        versionCode     = 15
+        versionName     = "1.0.15"
 
         // Only arm64 atm
         ndk { abiFilters += listOf("arm64-v8a") }
